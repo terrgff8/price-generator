@@ -423,6 +423,11 @@ body {
   box-shadow: 0 2px 10px rgba(31, 39, 51, 0.15);
 }
 
+.paper.paper-plain {
+  background-image: none;
+  padding: 57px 57px;
+}
+
 /* --- 報價單版型共用（Ludens 白色藍圖風） --- */
 .tpl {
   color: #1a1a1b;

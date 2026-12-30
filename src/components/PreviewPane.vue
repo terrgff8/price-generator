@@ -1,30 +1,24 @@
 <script setup>
 import { computed, ref } from 'vue'
 import { useQuote } from '../composables/useQuote'
-import { exportImage, exportPdf, exportExcel } from '../utils/exporters'
+import { exportImage, exportPdf, exportPdfByRow, exportExcel, exportExcelFormal } from '../utils/exporters'
 import { sanitizeFilename } from '../utils/format'
 import TemplateClassic from './templates/TemplateClassic.vue'
 import TemplateDetailed from './templates/TemplateDetailed.vue'
 import TemplateSideBySide from './templates/TemplateSideBySide.vue'
+import TemplateFormal from './templates/TemplateFormal.vue'
 
-const {
-  state,
-  isReady,
-  snapshot,
-  itemsTotal,
-  discountAmount,
-  preTaxTotal,
-  taxAmount,
-  grandTotal,
-  taxLabel,
-} = useQuote()
+const { state, isReady, snapshot, totals } = useQuote()
 
 const templates = [
   { value: 'classic', label: '一般版', comp: TemplateClassic },
   { value: 'detailed', label: '詳細版', comp: TemplateDetailed },
   { value: 'side', label: '並排版', comp: TemplateSideBySide },
+  { value: 'formal', label: '正式版', comp: TemplateFormal },
 ]
 const current = computed(() => templates.find((t) => t.value === state.template)?.comp || TemplateClassic)
+
+const isFormal = computed(() => state.template === 'formal')
 
 const paperRef = ref(null)
 const busy = ref(false)
@@ -38,20 +32,9 @@ async function doExport(kind) {
   busy.value = true
   try {
     if (kind === 'png') await exportImage(paperRef.value, filename.value)
-    else if (kind === 'pdf') await exportPdf(paperRef.value, filename.value)
+    else if (kind === 'pdf') await (isFormal.value ? exportPdfByRow : exportPdf)(paperRef.value, filename.value)
     else if (kind === 'xlsx')
-      exportExcel(
-        snapshot(),
-        {
-          itemsTotal: itemsTotal.value,
-          discountAmount: discountAmount.value,
-          preTaxTotal: preTaxTotal.value,
-          taxAmount: taxAmount.value,
-          grandTotal: grandTotal.value,
-          taxLabel: taxLabel.value,
-        },
-        filename.value
-      )
+      (isFormal.value ? exportExcelFormal : exportExcel)(snapshot(), totals.value, filename.value)
   } catch (err) {
     console.error(err)
     alert('匯出失敗，請再試一次。')
@@ -85,7 +68,7 @@ async function doExport(kind) {
       </div>
     </div>
     <div class="paper-wrap">
-      <div ref="paperRef" class="paper">
+      <div ref="paperRef" class="paper" :class="{ 'paper-plain': isFormal }">
         <component :is="current" />
       </div>
     </div>
