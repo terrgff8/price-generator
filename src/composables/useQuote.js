@@ -86,6 +86,15 @@ const preTaxTotal = computed(() => Math.max(itemsTotal.value - discountAmount.va
 const taxAmount = computed(() => Math.round(preTaxTotal.value * taxRate.value))
 const grandTotal = computed(() => preTaxTotal.value + taxAmount.value)
 
+const totals = computed(() => ({
+  itemsTotal: itemsTotal.value,
+  discountAmount: discountAmount.value,
+  preTaxTotal: preTaxTotal.value,
+  taxAmount: taxAmount.value,
+  grandTotal: grandTotal.value,
+  taxLabel: taxLabel.value,
+}))
+
 const isReady = computed(
   () =>
     state.customer.name.trim() !== '' &&
@@ -146,6 +155,7 @@ export function useQuote() {
     preTaxTotal,
     taxAmount,
     grandTotal,
+    totals,
     isReady,
     addItem,
     duplicateItem,
